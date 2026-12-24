@@ -960,3 +960,95 @@ html, body {
     padding: 30px 20px;
   }
 }
+
+/* עיצוב רספונסיבי לכרטיסי העשייה */
+.work-section .cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px);
+  width: min(1200px, 100%);
+  margin-inline: auto;
+  align-items: stretch;
+}
+
+.work-section .flip-card {
+  width: 100%;
+  max-width: 360px;
+  height: 380px;
+  justify-self: center;
+  border-radius: 18px;
+  transition: transform 0.25s ease;
+}
+
+.work-section .flip-card-inner {
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(67, 18, 78, 0.08);
+}
+
+.work-section .flip-card-front,
+.work-section .flip-card-back {
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 18px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.work-section .flip-card-front {
+  background: rgba(245, 240, 255, 0.94);
+}
+
+.work-section .flip-card-back {
+  background: rgba(245, 240, 255, 0.97);
+  color: var(--logo-text-color);
+}
+
+.work-section .flip-card:hover,
+.work-section .flip-card:focus-visible,
+.work-section .flip-card:active {
+  transform: translateY(-4px);
+}
+
+.work-section .flip-card:hover .flip-card-inner,
+.work-section .flip-card:focus-visible .flip-card-inner,
+.work-section .flip-card:active .flip-card-inner {
+  box-shadow: 0 14px 30px rgba(107, 33, 168, 0.16);
+}
+
+.work-section .flip-card:hover .flip-card-front,
+.work-section .flip-card:hover .flip-card-back,
+.work-section .flip-card:focus-visible .flip-card-front,
+.work-section .flip-card:focus-visible .flip-card-back,
+.work-section .flip-card:active .flip-card-front,
+.work-section .flip-card:active .flip-card-back {
+  border-color: rgba(147, 51, 234, 0.58);
+}
+
+@media (max-width: 900px) {
+  .work-section .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(760px, 100%);
+  }
+}
+
+@media (max-width: 600px) {
+  .work-section .cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .work-section .flip-card {
+    width: min(100%, 360px);
+    height: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-section .flip-card,
+  .work-section .flip-card-inner,
+  .work-section .flip-card-front,
+  .work-section .flip-card-back {
+    transition-duration: 0.01ms;
+  }
+}

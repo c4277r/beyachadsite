@@ -26,7 +26,7 @@ interface ContactMessage {
 interface Donation {
   id: string;
   amount: number;
-  paymentType: 'CREDIT_CARD' | 'BANK_TRANSFER' | 'STANDING_ORDER' | 'PHONE_PLEDGE';
+  paymentType: 'CREDIT_CARD' | 'BANK_TRANSFER' | 'STANDING_ORDER' | 'PHONE_PLEDGE' | 'KESHER_HOSTED';
   status: 'PENDING' | 'COMPLETED' | 'FAILED';
   donorName: string | null;
   donorEmail: string | null;
@@ -51,6 +51,7 @@ const paymentTypeLabels: Record<Donation['paymentType'], string> = {
   BANK_TRANSFER: 'העברה בנקאית',
   STANDING_ORDER: 'הוראת קבע',
   PHONE_PLEDGE: 'תרומה טלפונית',
+  KESHER_HOSTED: 'תשלום דרך קשר',
 };
 
 function formatDate(value: string) {

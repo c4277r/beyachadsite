@@ -80,7 +80,7 @@ export function submitContactMessage(input: ContactSubmission) {
 // =====================================================
 // Admin donations
 // =====================================================
-export type PaymentType = 'CREDIT_CARD' | 'BANK_TRANSFER' | 'STANDING_ORDER' | 'PHONE_PLEDGE';
+export type PaymentType = 'CREDIT_CARD' | 'BANK_TRANSFER' | 'STANDING_ORDER' | 'PHONE_PLEDGE' | 'KESHER_HOSTED';
 
 export interface AdminContactMessage extends ContactSubmission {
   id: string;

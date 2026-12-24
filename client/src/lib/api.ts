@@ -78,23 +78,9 @@ export function submitContactMessage(input: ContactSubmission) {
 }
 
 // =====================================================
-// Donations
+// Admin donations
 // =====================================================
-// Matches server/src/utils/validation.ts createDonationSchema exactly.
-// amount is in whole ILS - the server converts to/from agorot internally.
 export type PaymentType = 'CREDIT_CARD' | 'BANK_TRANSFER' | 'STANDING_ORDER' | 'PHONE_PLEDGE';
-
-export interface DonationSubmission {
-  amount: number;
-  paymentType: PaymentType;
-  donorName: string;
-  donorEmail: string;
-  donorPhone?: string;
-}
-
-export function submitDonation(input: DonationSubmission) {
-  return postJson<{ id: string; amount: number; status: string }>('/donations', input);
-}
 
 export interface AdminContactMessage extends ContactSubmission {
   id: string;

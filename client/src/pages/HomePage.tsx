@@ -5,6 +5,7 @@ import logoImg from '../images/logo.png';
 import { DonateModal, type DonateModalType } from './DonateModel';
 import { FlipCard } from './FlipCard';
 import AccessibleDialog from '../components/AccessibleDialog';
+import { KESHER_PAYMENT_URL } from '../lib/payment';
 
 // יבוא התמונות לכרטיסי העשייה
 import educationalImg from '../images/Educational assistance.png';
@@ -28,11 +29,7 @@ import img12 from '../images/activity12.avif';
 
 import './stylepages/HomePage.css';
 
-interface HomePageProps {
-  onNavigateToDonate?: () => void;
-}
-
-export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
+export const Home: React.FC = () => {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [activeDonateModal, setActiveDonateModal] = useState<DonateModalType>(null);
@@ -79,15 +76,9 @@ export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
   const handleOpenContact = () => setIsContactOpen(true);
   const handleCloseContact = () => setIsContactOpen(false);
 
-  const handleNavigateToDonate = () => {
-    if (onNavigateToDonate) {
-      onNavigateToDonate();
-    }
-  };
-
   return (
     <div className="home-container">
-      <Navbar onOpenContact={handleOpenContact} onNavigateToDonate={handleNavigateToDonate} />
+      <Navbar onOpenContact={handleOpenContact} />
 
       {/* Hero Section */}
       <main className="home-hero">
@@ -322,7 +313,7 @@ export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
                   <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm-4 8H7v-2h6v2z"/></svg>
                 </div>
                 <h3 className="donate-card-title-text">תרומה בהוראת קבע</h3>
-                <button className="donate-card-action-btn" onClick={() => setActiveDonateModal('horatKava')}>
+                <button className="donate-card-action-btn" onClick={() => window.location.assign(KESHER_PAYMENT_URL)}>
                   לתרומה &larr;
                 </button>
               </div>
@@ -332,7 +323,7 @@ export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
                   <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
                 </div>
                 <h3 className="donate-card-title-text">תרומה בביט</h3>
-                <button className="donate-card-action-btn" onClick={handleNavigateToDonate}>
+                <button className="donate-card-action-btn" onClick={() => window.location.assign(KESHER_PAYMENT_URL)}>
                   לתרומה &larr;
                 </button>
               </div>
@@ -342,7 +333,7 @@ export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
                   <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
                 </div>
                 <h3 className="donate-card-title-text">תרומה בכרטיס אשראי</h3>
-                <button className="donate-card-action-btn" onClick={handleNavigateToDonate}>
+                <button className="donate-card-action-btn" onClick={() => window.location.assign(KESHER_PAYMENT_URL)}>
                   לתרומה &larr;
                 </button>
               </div>
@@ -351,7 +342,7 @@ export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
             <div className="donate-row bottom-row">
               <div className="donate-card-box">
                 <div className="donate-card-icon-svg">
-                  <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                  <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
                 </div>
                 <h3 className="donate-card-title-text">תרומה בשיחת טלפון</h3>
                 <div className="donate-card-text-details">
@@ -425,14 +416,13 @@ export const Home: React.FC<HomePageProps> = ({ onNavigateToDonate }) => {
             <h2 id="privacy-policy-title" className="contact-title">מדיניות פרטיות</h2>
             <div className="privacy-policy-copy">
               <p>בעת שליחת טופס יצירת קשר, האתר אוסף שם פרטי ומשפחה, כתובת דוא״ל, מספר טלפון ותוכן ההודעה כדי להשיב לפנייה ולנהל את הטיפול בה.</p>
-              <p>בעת שליחת פרטי תרומה, האתר שומר את שם התורם, כתובת הדוא״ל, מספר הטלפון אם נמסר, הסכום ואופן התרומה לצורך תיעוד ופנייה בנוגע לתרומה. בשלב זה האתר אינו גובה תשלום ואינו מבקש או שומר פרטי כרטיס אשראי.</p>
-              <p>פרטי הפניות והתרומות נשמרים במערכת העמותה ונגישים למשתמשי ניהול מורשים לצורך הטיפול בהם. אזור הניהול שומר אסימון התחברות זמני בכרטיסיית הדפדפן, והוא נמחק בעת יציאה או סגירת הכרטיסייה.</p>
+              <p>כפתורי התרומה מפנים לדף התשלום של קשר. האתר אינו מבקש פרטי אשראי, סכום תרומה או פרטי תורם במסגרת התרומה; פרטי התשלום נמסרים ישירות לקשר.</p>
+              <p>פרטי פניות וכן רשומות תרומה שנשמרו באתר בעבר נשמרים במערכת העמותה ונגישים למשתמשי ניהול מורשים לצורך הטיפול בהם. אזור הניהול שומר אסימון התחברות זמני בכרטיסיית הדפדפן, והוא נמחק בעת יציאה או סגירת הכרטיסייה.</p>
               <p>לשאלות ולבקשות בנוגע למידע אישי, ניתן לפנות לעמותה דרך טופס יצירת הקשר באתר. תקופת שמירת המידע ודרך הטיפול בבקשות עיון, תיקון או מחיקה דורשות אישור והשלמה מצד העמותה לפני פרסום המדיניות כגרסה סופית.</p>
             </div>
         </AccessibleDialog>
       )}
 
-      {/* רכיב מודאל תרומות מופרד */}
       <DonateModal
         type={activeDonateModal}
         onClose={() => setActiveDonateModal(null)}

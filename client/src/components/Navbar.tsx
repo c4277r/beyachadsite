@@ -1,18 +1,13 @@
 import React, { useState } from 'react';
 import './Navbar.css';
+import { KESHER_PAYMENT_URL } from '../lib/payment';
 
 interface NavbarProps {
   onOpenContact?: () => void;
-  onNavigateToDonate?: () => void;
-  isDonationPage?: boolean;
-  onNavigateToHome?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenContact,
-  onNavigateToDonate,
-  isDonationPage = false,
-  onNavigateToHome,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -27,13 +22,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleContactClick = () => {
     if (onOpenContact) {
       onOpenContact();
-    }
-  };
-
-  const handleDonateClick = () => {
-    setIsMenuOpen(false);
-    if (onNavigateToDonate) {
-      onNavigateToDonate();
     }
   };
 
@@ -52,12 +40,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         <span />
       </button>
       <div id="primary-navigation" className={`navbar-menu ${isMenuOpen ? 'is-open' : ''}`}>
-        {isDonationPage ? (
-          <button className="nav-button" onClick={() => { setIsMenuOpen(false); onNavigateToHome?.(); }}>
-            דף הבית
-          </button>
-        ) : (
-          <>
         <button 
           className="nav-button" 
           onClick={() => scrollToSection('about-us')}
@@ -99,18 +81,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           צור קשר
         </button>
-          </>
-        )}
       </div>
 
       <div className="navbar-donate">
-        <button 
+        <a
+          href={KESHER_PAYMENT_URL}
           className="nav-button donate-button" 
-          onClick={handleDonateClick}
-          disabled={isDonationPage}
         >
           תרום
-        </button>
+        </a>
       </div>
     </nav>
   );

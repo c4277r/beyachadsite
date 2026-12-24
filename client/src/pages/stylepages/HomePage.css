@@ -893,7 +893,11 @@ html, body {
    12. התאמות רספונסיביות (Media Queries)
    ========================================= */
 @media (max-width: 900px) {
-  .donate-row.top-row,
+  .donate-row.top-row {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 100%;
+  }
+
   .donate-row.bottom-row {
     grid-template-columns: repeat(2, 1fr);
     max-width: 100%;
@@ -926,7 +930,10 @@ html, body {
     grid-template-columns: 1fr;
   }
 
-  .donate-row.top-row,
+  .donate-row.top-row {
+    grid-template-columns: 1fr;
+  }
+
   .donate-row.bottom-row {
     grid-template-columns: 1fr;
   }

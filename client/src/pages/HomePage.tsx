@@ -308,11 +308,11 @@ export const Home: React.FC = () => {
 
           <div className="donate-cards-grid-layout">
             <div className="donate-row top-row">
-              <div className="donate-card-box">
+              <div className="donate-card-box featured">
                 <div className="donate-card-icon-svg">
-                  <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm-4 8H7v-2h6v2z"/></svg>
+                  <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
                 </div>
-                <h3 className="donate-card-title-text">תרומה בהוראת קבע</h3>
+                <h3 className="donate-card-title-text">תרומה בכרטיס אשראי</h3>
                 <button className="donate-card-action-btn" onClick={() => window.location.assign(KESHER_PAYMENT_URL)}>
                   לתרומה &larr;
                 </button>
@@ -328,11 +328,11 @@ export const Home: React.FC = () => {
                 </button>
               </div>
 
-              <div className="donate-card-box featured">
+              <div className="donate-card-box">
                 <div className="donate-card-icon-svg">
-                  <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                  <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm0 8H7v-2h6v2z"/></svg>
                 </div>
-                <h3 className="donate-card-title-text">תרומה בכרטיס אשראי</h3>
+                <h3 className="donate-card-title-text">תרומה בהוראת קבע</h3>
                 <button className="donate-card-action-btn" onClick={() => window.location.assign(KESHER_PAYMENT_URL)}>
                   לתרומה &larr;
                 </button>

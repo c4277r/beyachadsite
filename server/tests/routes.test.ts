@@ -52,24 +52,7 @@ beforeAll(() => {
 });
 
 describe("Public donation submissions", () => {
-  it("rejects an invalid amount before ever touching the database", async () => {
-    const { default: app } = await import("../src/app.js");
-    const { prisma } = await import("../src/lib/prisma.js");
-
-    const res = await request(app)
-      .post("/api/donations")
-      .send({
-        amount: -10,
-        paymentType: "CREDIT_CARD",
-        donorName: "Test Donor",
-        donorEmail: "donor@example.com",
-      });
-
-    expect(res.status).toBe(400);
-    expect(prisma.donation.create).not.toHaveBeenCalled();
-  });
-
-  it("creates a PENDING donation and ignores any client-supplied status", async () => {
+  it("does not accept public donation submissions", async () => {
     const { default: app } = await import("../src/app.js");
     const { prisma } = await import("../src/lib/prisma.js");
 
@@ -80,16 +63,10 @@ describe("Public donation submissions", () => {
         paymentType: "CREDIT_CARD",
         donorName: "Test Donor",
         donorEmail: "donor@example.com",
-        // A malicious/careless client might try to send these - they must
-        // never reach prisma.donation.create's data payload.
-        status: "COMPLETED",
-        transactionId: "fake-transaction-id",
       });
 
-    expect(res.status).toBe(201);
-    const createCall = (prisma.donation.create as ReturnType<typeof vi.fn>).mock.calls[0][0];
-    expect(createCall.data.status).toBe("PENDING");
-    expect(createCall.data).not.toHaveProperty("transactionId");
+    expect(res.status).toBe(401);
+    expect(prisma.donation.create).not.toHaveBeenCalled();
   });
 });
 

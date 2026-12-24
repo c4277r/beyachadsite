@@ -1,44 +1,14 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
-import { CreateDonationInput, UpdateDonationInput } from "../utils/validation.js";
+import { UpdateDonationInput } from "../utils/validation.js";
 import { ApiError, asyncHandler } from "../middleware/errorHandler.js";
 import { ADMIN_PAGE_SIZE, parsePage } from "../utils/pagination.js";
 import { sendDonationConfirmation } from "../services/emailService.js";
 
 // =====================================================
-// Helper: Convert ILS to cents and vice versa
+// Helper: Convert cents to ILS
 // =====================================================
-const ilsToCents = (ils: number): number => Math.round(ils * 100);
 const centsToIls = (cents: number): number => cents / 100;
-
-// =====================================================
-// Create Donation
-// =====================================================
-export const createDonation = asyncHandler(async (req: Request, res: Response) => {
-  const data: CreateDonationInput = req.body;
-
-  const donation = await prisma.donation.create({
-    data: {
-      amount: ilsToCents(data.amount), // Convert ILS to cents
-      paymentType: data.paymentType,
-      donorName: data.donorName || null,
-      donorEmail: data.donorEmail || null,
-      donorPhone: data.donorPhone || null,
-      status: "PENDING",
-    },
-  });
-
-  res.status(201).json({
-    success: true,
-    message: "תרומתך קבלה בהצלחה! תודה על התמיכה.",
-    data: {
-      id: donation.id,
-      amount: centsToIls(donation.amount), // Convert back to ILS
-      status: donation.status,
-      createdAt: donation.createdAt,
-    },
-  });
-});
 
 // =====================================================
 // Get All Donations (Admin Only)
@@ -132,7 +102,7 @@ export const getDonation = asyncHandler(async (req: Request, res: Response) => {
 });
 
 // =====================================================
-// Update Donation Status & Transaction ID (Payment Processor Webhook)
+// Update Donation Status & Transaction ID (Admin Only)
 // =====================================================
 export const updateDonation = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;

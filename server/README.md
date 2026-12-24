@@ -15,7 +15,9 @@ For production, copy `.env.production.example` to `.env.production` and set real
 
 ## Email notifications
 
-The API uses Resend's email API to notify `SITE_TEAM_EMAIL` (default: `beitbeyachad@gmail.com`) after a contact form submission and to email donors when their donation first changes from PENDING to COMPLETED. Configure `RESEND_API_KEY` and `EMAIL_FROM` in the server environment; the sender address/domain must be verified with Resend. Email failures are logged but do not undo saved submissions or donation status changes. Donation confirmation is triggered by the existing protected status-update endpoint; payment processing and automatic provider callbacks are not implemented. The confirmation email is not a tax receipt.
+The API uses Resend's email API to notify `SITE_TEAM_EMAIL` (default: `beitbeyachad@gmail.com`) after a contact form submission and to email donors when an existing donation record first changes from PENDING to COMPLETED. Configure `RESEND_API_KEY` and `EMAIL_FROM` in the server environment; the sender address/domain must be verified with Resend. Email failures are logged but do not undo saved submissions or donation status changes. Donation confirmation is triggered by the existing protected status-update endpoint; it is not connected to a Kesher callback. The confirmation email is not a tax receipt.
+
+Donation buttons on the client redirect directly to Kesher's hosted payment page. Donors enter the amount and their details on Kesher; the website does not collect or transmit donation or card details.
 
 ## Health checks and database backups
 
@@ -39,4 +41,4 @@ Set `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` in the server `.e
 - `npm run prisma:push` - apply the Prisma schema to MongoDB.
 - `npm run admin:create` - create the initial admin from environment values.
 
-Donation records are currently created as PENDING. Card processing and provider callbacks are not implemented; do not describe a pending record as a completed charge.
+There is no public donation-submission endpoint. Existing donation records are available through authenticated staff endpoints only.

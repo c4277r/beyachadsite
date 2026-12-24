@@ -48,21 +48,7 @@ All require a valid JWT and ADMIN or EDITOR role:
 
 ## Donations
 
-### `POST /donations`
-
-Public and rate-limited. Creates a `PENDING` record only; it does not charge a card or confirm a completed donation. Amount is in whole shekels and must be between ₪1 and ₪50,000. Card data is not accepted or stored.
-
-```json
-{
-  "amount": 180,
-  "paymentType": "CREDIT_CARD",
-  "donorName": "עמליה כהן",
-  "donorEmail": "amalia@example.com",
-  "donorPhone": "0505555555"
-}
-```
-
-`paymentType` may be `CREDIT_CARD`, `BANK_TRANSFER`, `STANDING_ORDER`, or `PHONE_PLEDGE`. Donor name and email are required; phone is optional and must match Israeli mobile format.
+Donation buttons on the client redirect directly to Kesher's hosted payment page. The donor enters the amount and donor/payment details on Kesher; the site does not collect or transmit them. No public `POST /donations` endpoint is available.
 
 ### Protected staff endpoints
 
@@ -71,8 +57,7 @@ Public and rate-limited. Creates a `PENDING` record only; it does not charge a c
 - `GET /donations/:id` - ADMIN or EDITOR.
 - `PATCH /donations/:id` - ADMIN only; validates status, optional transaction ID and receipt URL.
 
-The status update endpoint is an interim admin operation, not a payment webhook. Verify real payments with the provider before changing a donation to `COMPLETED`. Provider initiation and callback verification are not implemented yet.
-When a donation first changes from `PENDING` to `COMPLETED`, the API emails its donor a confirmation (not a tax receipt). The message includes a receipt link only if `receiptUrl` was provided. Email requires `RESEND_API_KEY` and a verified `EMAIL_FROM` sender.
+The `PATCH` endpoint is an admin operation, not a Kesher payment callback. Existing donation records can still be managed by staff. When a record first changes from `PENDING` to `COMPLETED`, the API emails its donor a confirmation (not a tax receipt). The message includes a receipt link only if `receiptUrl` was provided. Email requires `RESEND_API_KEY` and a verified `EMAIL_FROM` sender.
 
 ## Health
 
@@ -80,6 +65,6 @@ When a donation first changes from `PENDING` to `COMPLETED`, the API emails its 
 
 ## Validation and errors
 
-Invalid request bodies return HTTP 400 and field-level details. Unauthenticated requests return 401, insufficient roles return 403, missing records return 404, and unexpected server errors return 500. Public contact and donation submissions and admin login are rate-limited.
+Invalid request bodies return HTTP 400 and field-level details. Unauthenticated requests return 401, insufficient roles return 403, missing records return 404, and unexpected server errors return 500. Public contact submissions and admin login are rate-limited.
 
 The API currently has no content-management endpoints. Testimonials and FAQ content are hardcoded in the client.

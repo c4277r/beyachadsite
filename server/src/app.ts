@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import contactRoutes from "./routes/contactRoutes.js";
 import donationRoutes from "./routes/donationRoutes.js";
+import kesherWebhookRoutes from "./routes/kesherWebhookRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { prisma } from "./lib/prisma.js";
@@ -86,8 +87,11 @@ app.use("/api/auth", authRoutes);
 // Contact Messages (Public submissions + Admin management)
 app.use("/api/contact", contactRoutes);
 
-// Donations (Public submissions + Admin management)
+// Donations (Admin management only)
 app.use("/api/donations", donationRoutes);
+
+// Kesher CRM webhook; transactions are verified against Kesher's API.
+app.use("/api/webhooks/kesher", kesherWebhookRoutes);
 
 // =====================================================
 // Error Handler (Must be last)

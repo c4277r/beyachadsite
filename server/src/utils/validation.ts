@@ -14,12 +14,21 @@ export const createContactMessageSchema = z.object({
 export type CreateContactMessageInput = z.infer<typeof createContactMessageSchema>;
 
 export const updateDonationSchema = z.object({
-  status: z.enum(["PENDING", "COMPLETED", "FAILED"]),
+  status: z.enum(["PENDING", "FAILED"]),
   transactionId: z.string().max(200).optional(),
   receiptUrl: z.string().url().max(2048).optional(),
 }).strict();
 
 export type UpdateDonationInput = z.infer<typeof updateDonationSchema>;
+
+export const kesherWebhookSchema = z.object({
+  NumTransaction: z.string().min(1).max(100),
+  Sum: z.number().finite().positive(),
+  Currency: z.literal(1),
+  TransactionType: z.literal("debit"),
+});
+
+export type KesherWebhookInput = z.infer<typeof kesherWebhookSchema>;
 
 // =====================================================
 // User (Admin) Validation

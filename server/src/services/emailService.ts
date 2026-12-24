@@ -9,14 +9,6 @@ type ContactNotification = {
   message: string;
 };
 
-type DonationConfirmation = {
-  id: string;
-  amount: number;
-  donorName: string | null;
-  donorEmail: string | null;
-  receiptUrl: string | null;
-};
-
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
     const entities: Record<string, string> = {
@@ -77,26 +69,5 @@ export function sendContactNotification(message: ContactNotification): Promise<v
     subject: `New contact form submission: ${name}`,
     text,
     html: `<h2>New contact form submission</h2><p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Email:</strong> ${escapeHtml(message.email)}</p><p><strong>Phone:</strong> ${escapeHtml(message.phone)}</p><p>${escapeHtml(message.message).replace(/\n/g, "<br>")}</p>`,
-  });
-}
-
-export function sendDonationConfirmation(donation: DonationConfirmation): Promise<void> {
-  if (!donation.donorEmail) return Promise.resolve();
-
-  const amount = new Intl.NumberFormat("he-IL", {
-    style: "currency",
-    currency: "ILS",
-  }).format(donation.amount / 100);
-  const donorName = donation.donorName || "תורם/ת יקר/ה";
-  const receiptLink = donation.receiptUrl
-    ? `<p><a href="${escapeHtml(donation.receiptUrl)}">לצפייה בקבלה</a></p>`
-    : "";
-  const receiptText = donation.receiptUrl ? `\nReceipt: ${donation.receiptUrl}` : "";
-
-  return sendEmail({
-    to: donation.donorEmail,
-    subject: "אישור קבלת תרומתך לבית ביחד",
-    text: `שלום ${donorName},\nתודה על תרומתך בסך ${amount}.\nמספר תרומה: ${donation.id}${receiptText}\n\nהודעה זו מאשרת את קבלת התרומה ואינה קבלה לצורכי מס.`,
-    html: `<p>שלום ${escapeHtml(donorName)},</p><p>תודה על תרומתך בסך <strong>${escapeHtml(amount)}</strong>.</p><p>מספר תרומה: ${escapeHtml(donation.id)}</p>${receiptLink}<p>הודעה זו מאשרת את קבלת התרומה ואינה קבלה לצורכי מס.</p>`,
   });
 }

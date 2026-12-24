@@ -3,7 +3,6 @@ import { prisma } from "../lib/prisma.js";
 import { UpdateDonationInput } from "../utils/validation.js";
 import { ApiError, asyncHandler } from "../middleware/errorHandler.js";
 import { ADMIN_PAGE_SIZE, parsePage } from "../utils/pagination.js";
-import { sendDonationConfirmation } from "../services/emailService.js";
 
 // =====================================================
 // Helper: Convert cents to ILS
@@ -107,42 +106,21 @@ export const getDonation = asyncHandler(async (req: Request, res: Response) => {
 export const updateDonation = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
   const { status, transactionId, receiptUrl }: UpdateDonationInput = req.body;
-  const updateData = {
-    status,
-    transactionId: transactionId || undefined,
-    receiptUrl: receiptUrl || undefined,
-  };
-  let donation: Awaited<ReturnType<typeof prisma.donation.update>> | null = null;
-  let becameCompleted = false;
-
-  if (status === "COMPLETED") {
-    const transition = await prisma.donation.updateMany({
-      where: { id, status: { not: "COMPLETED" } },
-      data: updateData,
-    });
-
-    if (transition.count > 0) {
-      donation = await prisma.donation.findUnique({ where: { id } });
-      becameCompleted = true;
-    } else {
-      donation = await prisma.donation.update({ where: { id }, data: updateData });
-    }
-  } else {
-    donation = await prisma.donation.update({ where: { id }, data: updateData });
-  }
+  await prisma.donation.updateMany({
+    where: { id, status: { not: "COMPLETED" } },
+    data: {
+      status,
+      transactionId: transactionId || undefined,
+      receiptUrl: receiptUrl || undefined,
+    },
+  });
+  const donation = await prisma.donation.findUnique({
+    where: { id },
+    select: { id: true, status: true },
+  });
 
   if (!donation) {
     throw new ApiError(404, "תרומה לא נמצאת");
-  }
-
-  if (becameCompleted) {
-    await sendDonationConfirmation({
-      id: donation.id,
-      amount: donation.amount,
-      donorName: donation.donorName,
-      donorEmail: donation.donorEmail,
-      receiptUrl: donation.receiptUrl,
-    });
   }
 
   res.json({

@@ -42,7 +42,10 @@ vi.mock("../src/lib/prisma.js", () => ({
 
 vi.mock("../src/services/emailService.js", () => ({
   sendContactNotification: vi.fn(async () => {}),
-  sendDonationConfirmation: vi.fn(async () => {}),
+}));
+
+vi.mock("../src/services/kesherService.js", () => ({
+  verifyKesherTransaction: vi.fn(),
 }));
 
 beforeAll(() => {
@@ -63,6 +66,86 @@ describe("Public donation submissions", () => {
         paymentType: "CREDIT_CARD",
         donorName: "Test Donor",
         donorEmail: "donor@example.com",
+      });
+
+      describe("Kesher payment webhook", () => {
+        it("records a donation only after Kesher API confirms the transaction", async () => {
+          const { default: app } = await import("../src/app.js");
+          const { prisma } = await import("../src/lib/prisma.js");
+          const { verifyKesherTransaction } = await import("../src/services/kesherService.js");
+          (verifyKesherTransaction as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+            transactionId: "900123",
+            amountAgorot: 18000,
+            paymentConfirmed: true,
+          });
+
+          const res = await request(app)
+            .post("/api/webhooks/kesher")
+            .send({
+              NumTransaction: "900123",
+              Sum: 180,
+              Currency: 1,
+              TransactionType: "debit",
+            });
+
+          expect(res.status).toBe(200);
+          expect(res.body.data.processed).toBe(true);
+          expect(prisma.donation.create).toHaveBeenCalledWith({
+            data: {
+              amount: 18000,
+              paymentType: "KESHER_HOSTED",
+              status: "COMPLETED",
+              transactionId: "900123",
+            },
+          });
+        });
+
+        it("does not create a completed record when Kesher does not confirm payment", async () => {
+          const { default: app } = await import("../src/app.js");
+          const { prisma } = await import("../src/lib/prisma.js");
+          const { verifyKesherTransaction } = await import("../src/services/kesherService.js");
+          (verifyKesherTransaction as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+            transactionId: "900124",
+            amountAgorot: 18000,
+            paymentConfirmed: false,
+          });
+
+          const res = await request(app)
+            .post("/api/webhooks/kesher")
+            .send({
+              NumTransaction: "900124",
+              Sum: 180,
+              Currency: 1,
+              TransactionType: "debit",
+            });
+
+          expect(res.status).toBe(200);
+          expect(res.body.data.processed).toBe(false);
+          expect(prisma.donation.create).not.toHaveBeenCalled();
+        });
+
+        it("rejects a webhook amount that differs from Kesher's verified transaction", async () => {
+          const { default: app } = await import("../src/app.js");
+          const { prisma } = await import("../src/lib/prisma.js");
+          const { verifyKesherTransaction } = await import("../src/services/kesherService.js");
+          (verifyKesherTransaction as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+            transactionId: "900125",
+            amountAgorot: 18000,
+            paymentConfirmed: true,
+          });
+
+          const res = await request(app)
+            .post("/api/webhooks/kesher")
+            .send({
+              NumTransaction: "900125",
+              Sum: 181,
+              Currency: 1,
+              TransactionType: "debit",
+            });
+
+          expect(res.status).toBe(422);
+          expect(prisma.donation.create).not.toHaveBeenCalled();
+        });
       });
 
     expect(res.status).toBe(401);
@@ -173,7 +256,7 @@ describe("Unauthorized admin access", () => {
 
     const res = await request(app)
       .patch("/api/donations/donation-1")
-      .set("Authorization", `Bearer ${token}`)
+      .set("Authorization", "Bearer " + token)
       .send({ status: "COMPLETED" });
 
     expect(res.status).toBe(403);
@@ -196,7 +279,7 @@ describe("Unauthorized admin access", () => {
     const { default: app } = await import("../src/app.js");
     const res = await request(app)
       .get("/api/donations")
-      .set("Authorization", "Bearer not-a-real-token");
+      .set("Authorization", "Bearer invalid");
     expect(res.status).toBe(401);
   });
 });
@@ -210,7 +293,7 @@ describe("Admin pagination and donation statistics", () => {
 
     const res = await request(app)
       .get("/api/donations?page=2")
-      .set("Authorization", `Bearer ${token}`);
+      .set("Authorization", "Bearer " + token)
 
     expect(res.status).toBe(200);
     expect(prisma.donation.findMany).toHaveBeenCalledWith(
@@ -227,7 +310,7 @@ describe("Admin pagination and donation statistics", () => {
 
     const res = await request(app)
       .get("/api/contact?page=3")
-      .set("Authorization", `Bearer ${token}`);
+      .set("Authorization", "Bearer " + token)
 
     expect(res.status).toBe(200);
     expect(prisma.contactMessage.findMany).toHaveBeenCalledWith(
@@ -260,7 +343,7 @@ describe("Admin pagination and donation statistics", () => {
 
     const res = await request(app)
       .get("/api/donations/stats/overview")
-      .set("Authorization", `Bearer ${token}`);
+      .set("Authorization", "Bearer " + token)
 
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual({
@@ -277,35 +360,41 @@ describe("Admin pagination and donation statistics", () => {
   });
 });
 
-describe("Email notifications", () => {
-  it("emails the donor when a donation first becomes completed", async () => {
+describe("Donation completion status", () => {
+  it("rejects manual completion without verified provider confirmation", async () => {
     const { default: app } = await import("../src/app.js");
     const { signAuthToken } = await import("../src/middleware/auth.js");
     const { prisma } = await import("../src/lib/prisma.js");
-    const { sendDonationConfirmation } = await import("../src/services/emailService.js");
     const token = signAuthToken({ sub: "admin-1", role: "ADMIN" });
-    (prisma.donation.updateMany as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ count: 1 });
+
+    const res = await request(app)
+      .patch("/api/donations/donation-1")
+      .set("Authorization", "Bearer " + token)
+      .send({ status: "COMPLETED" });
+
+    expect(res.status).toBe(400);
+    expect(prisma.donation.update).not.toHaveBeenCalled();
+  });
+
+  it("does not downgrade an already completed donation", async () => {
+    const { default: app } = await import("../src/app.js");
+    const { signAuthToken } = await import("../src/middleware/auth.js");
+    const { prisma } = await import("../src/lib/prisma.js");
+    const token = signAuthToken({ sub: "admin-1", role: "ADMIN" });
     (prisma.donation.findUnique as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       id: "donation-1",
-      amount: 18000,
-      donorName: "Test Donor",
-      donorEmail: "donor@example.com",
-      receiptUrl: "https://example.com/receipt.pdf",
       status: "COMPLETED",
     });
 
     const res = await request(app)
       .patch("/api/donations/donation-1")
-      .set("Authorization", `Bearer ${token}`)
-      .send({ status: "COMPLETED" });
+      .set("Authorization", "Bearer " + token)
+      .send({ status: "FAILED" });
 
     expect(res.status).toBe(200);
-    expect(sendDonationConfirmation).toHaveBeenCalledWith({
-      id: "donation-1",
-      amount: 18000,
-      donorName: "Test Donor",
-      donorEmail: "donor@example.com",
-      receiptUrl: "https://example.com/receipt.pdf",
-    });
+    expect(res.body.data.status).toBe("COMPLETED");
+    expect(prisma.donation.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "donation-1", status: { not: "COMPLETED" } } })
+    );
   });
 });

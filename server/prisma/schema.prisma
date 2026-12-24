@@ -67,6 +67,7 @@ enum PaymentType {
   BANK_TRANSFER   // העברה בנקאית
   STANDING_ORDER  // הוראת קבע חודשית
   PHONE_PLEDGE    // תרומה טלפונית
+  KESHER_HOSTED   // תשלום דרך דף התשלום המאוחסן של קשר
 }
 
 enum PaymentStatus {

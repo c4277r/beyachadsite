@@ -5,17 +5,22 @@ import {
 } from "../src/utils/validation.js";
 
 describe("updateDonationSchema", () => {
-  it("accepts a valid admin status update", () => {
-    expect(updateDonationSchema.safeParse({ status: "COMPLETED" }).success).toBe(true);
+  it("accepts admin updates that do not mark a donation paid", () => {
+    expect(updateDonationSchema.safeParse({ status: "PENDING" }).success).toBe(true);
+    expect(updateDonationSchema.safeParse({ status: "FAILED" }).success).toBe(true);
+  });
+
+  it("does not allow admin updates to mark a donation completed", () => {
+    expect(updateDonationSchema.safeParse({ status: "COMPLETED" }).success).toBe(false);
   });
 
   it("rejects invalid status values and unknown fields", () => {
     expect(updateDonationSchema.safeParse({ status: "REFUNDED" }).success).toBe(false);
-    expect(updateDonationSchema.safeParse({ status: "COMPLETED", amount: 10 }).success).toBe(false);
+    expect(updateDonationSchema.safeParse({ status: "FAILED", amount: 10 }).success).toBe(false);
   });
 
   it("rejects malformed receipt URLs", () => {
-    expect(updateDonationSchema.safeParse({ status: "COMPLETED", receiptUrl: "not-a-url" }).success).toBe(false);
+    expect(updateDonationSchema.safeParse({ status: "FAILED", receiptUrl: "not-a-url" }).success).toBe(false);
   });
 });
 

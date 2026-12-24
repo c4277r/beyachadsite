@@ -28,7 +28,8 @@ router.get("/stats/overview", getDonationStats);
 // GET /api/donations/:id - Get single donation
 router.get("/:id", getDonation);
 
-// Until provider webhooks are implemented, only admins may update payment status.
+// Admins may mark a record pending or failed, but cannot confirm payment.
+// COMPLETED may only be set after provider verification.
 router.patch("/:id", requireRole("ADMIN"), validateRequest(updateDonationSchema), updateDonation);
 
 export default router;

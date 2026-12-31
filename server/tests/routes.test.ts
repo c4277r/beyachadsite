@@ -52,6 +52,7 @@ beforeAll(() => {
   process.env.JWT_SECRET = "test-only-secret-do-not-use-in-production";
   process.env.CLIENT_URL = "http://localhost:5173";
   process.env.ALLOWED_ORIGINS = "";
+  process.env.KESHER_WEBHOOK_SECRET = "test-only-kesher-webhook-secret";
 });
 
 describe("Public donation submissions", () => {
@@ -81,6 +82,7 @@ describe("Public donation submissions", () => {
 
           const res = await request(app)
             .post("/api/webhooks/kesher")
+            .set("X-Kesher-Webhook-Secret", process.env.KESHER_WEBHOOK_SECRET!)
             .send({
               NumTransaction: "900123",
               Sum: 180,
@@ -112,6 +114,7 @@ describe("Public donation submissions", () => {
 
           const res = await request(app)
             .post("/api/webhooks/kesher")
+            .set("X-Kesher-Webhook-Secret", process.env.KESHER_WEBHOOK_SECRET!)
             .send({
               NumTransaction: "900124",
               Sum: 180,
@@ -136,6 +139,7 @@ describe("Public donation submissions", () => {
 
           const res = await request(app)
             .post("/api/webhooks/kesher")
+            .set("X-Kesher-Webhook-Secret", process.env.KESHER_WEBHOOK_SECRET!)
             .send({
               NumTransaction: "900125",
               Sum: 181,
@@ -145,6 +149,21 @@ describe("Public donation submissions", () => {
 
           expect(res.status).toBe(422);
           expect(prisma.donation.create).not.toHaveBeenCalled();
+        });
+
+        it("rejects a webhook without the shared secret", async () => {
+          const { default: app } = await import("../src/app.js");
+
+          const res = await request(app)
+            .post("/api/webhooks/kesher")
+            .send({
+              NumTransaction: "900126",
+              Sum: 180,
+              Currency: 1,
+              TransactionType: "debit",
+            });
+
+          expect(res.status).toBe(401);
         });
       });
 

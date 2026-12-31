@@ -1,7 +1,10 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
-import { prisma } from "../lib/prisma.js";
 import { createUserSchema } from "../utils/validation.js";
+
+dotenv.config({ path: process.env.NODE_ENV === "production" ? ".env.production" : ".env" });
+
+const { prisma } = await import("../lib/prisma.js");
 
 async function createAdmin() {
   if (
@@ -24,7 +27,8 @@ async function createAdmin() {
 
   const existingUser = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   if (existingUser) {
-    throw new Error("A user with this email already exists; refusing to change its role or password.");
+    console.info("An admin account already exists for the configured email; no changes were made.");
+    return;
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);

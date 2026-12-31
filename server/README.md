@@ -19,7 +19,7 @@ The API uses Resend's email API to notify `SITE_TEAM_EMAIL` (default: `beitbeyac
 
 Donation buttons on the client redirect directly to Kesher's hosted payment page. Donors enter the amount and their details on Kesher; the website does not collect or transmit donation or card details.
 
-For Kesher CRM webhook verification, set `KESHER_API_USERNAME` and `KESHER_API_PASSWORD` as server deployment secrets, then configure the Kesher webhook to POST transaction events to `/api/webhooks/kesher` over HTTPS. The server verifies each transaction with Kesher's `GetTranData` API before recording it as completed. Kesher's supplied documentation has no signature mechanism; do not treat the incoming webhook itself as proof of payment. Validate the actual Kesher response format/status values with the provider before enabling production events.
+For Kesher CRM webhook verification, set `KESHER_API_USERNAME`, `KESHER_API_PASSWORD`, and `KESHER_WEBHOOK_SECRET` as server deployment secrets, then configure the Kesher webhook to POST transaction events to `/api/webhooks/kesher` over HTTPS and send the configured value in the `X-Kesher-Webhook-Secret` header. The server verifies the shared secret and each transaction with Kesher's `GetTranData` API before recording it as completed. Validate the actual Kesher callback/header support and response format/status values with the provider before enabling production events.
 
 ## Health checks and database backups
 

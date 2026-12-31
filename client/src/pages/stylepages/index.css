@@ -64,3 +64,25 @@ body::after {
     position: absolute;
   }
 }
+
+body {
+  background-color: #faf7f5;
+  background-image: url('/12.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body::before,
+body::after {
+  display: none;
+}
+
+#root,
+#root .home-container,
+#root .home-container > .home-hero,
+#root .home-container > section {
+  background: transparent;
+}
+
